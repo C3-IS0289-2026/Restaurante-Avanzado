@@ -1,4 +1,5 @@
 import { BaseComponent } from '../components/BaseComponent.js';
+import './TableMapEvents.js';
 
 export class TableMapPage extends BaseComponent {
   constructor() {
@@ -11,7 +12,8 @@ export class TableMapPage extends BaseComponent {
       <div class="tables-grid" id="tablesGrid">
         <!-- Renderizar mesas aquí -->
          <div class="contenedor">
-   <figure>
+   
+  <figure>
           
 <div class="cuadro">
 
@@ -24,63 +26,89 @@ export class TableMapPage extends BaseComponent {
     <p id="infomesero"></p>
     <p id="horaMesa"></p>
 
-    <button id="abrirMesa" type="button" disabled>
+    <button id="abrirMesa" type="button">
       Abrir mesa
     </button>
 
+    <button id="reservaMesa" type="button" >
+      Reservar mesa
+    </button>
 
   </div>
 
 </div>
 </figure>
         
-        <div class="mapa">
-
-<button type="button" class="mesas mesasLibre" data-id="1">1</button>
-<button type="button" class="mesas mesasLibre" data-id="2">2</button>
-<button type="button" class="mesas mesasLibre" data-id="3">3</button>      
-<button type="button" class="mesas mesasLibre" data-id="4">4</button>      
-<button type="button" class="mesas mesasLibre" data-id="5">5</button>      
-<button type="button" class="mesas mesasLibre" data-id="6">6</button>      
-<button type="button" class="mesas mesasLibre" data-id="7">7</button>      
-<button type="button" class="mesas mesasLibre" data-id="8">8</button>      
-<button type="button" class="mesas mesasLibre" data-id="9">9</button>      
-<button type="button" class="mesas mesasLibre" data-id="10">10</button>      
-<button type="button" class="mesas mesasLibre" data-id="11">11</button>      
-<button type="button" class="mesas mesasLibre" data-id="12">12</button>      
-<button type="button" class="mesas mesasLibre" data-id="13">13</button>      
-<button type="button" class="mesas mesasLibre" data-id="14">14</button>      
-<button type="button" class="mesas mesasLibre" data-id="15">15</button>      
-      
-    </div>
+        <div class="mapa" id="mapaMesas">
+  <p>Cargando mesas...</p>
+</div>
   </div>
       </div>
-    <dialog id="dialog">
+
+    <dialog id="abrir">
   <form id="formAbrirMesa">
 
     <h2>Apertura de mesa</h2>
     <p id="mesaFormulario"></p>
 
-    <label for="numeroPersonas">
+    <label for="numeroPersonasAbrir">
       Comensales:
     </label>
 
     <input
       type="number"
-      id="numeroPersonas"
+      id="numeroPersonasAbrir"
       min="1"
+      max="10"
       step="1"
       required
     >
-    <label for="meseros">
+    <label for="meseroAbrir">
       Seleccionar mesero:
     </label>
 
-    <select
-      id="mesero"
-      name="mesero"
+    <select id="meseroAbrir" name="mesero" required>
+      <option value="">-- Elige un mesero --</option>
+      <option value="1">Ruben Var</option>
+      <option value="2">Raquel Sian</option>
+    </select>
+<br>
+<br>
+
+    <button type="submit">
+      Confirmar apertura
+    </button>
+
+    <button type="button" id="cancelOpen">
+      Cancelar
+    </button>
+
+  </form>
+</dialog>
+  
+  <dialog id="reserva">
+  <form id="formReservarMesa">
+
+    <h2>Reservar Mesa</h2>
+    <p id="mesareservaFormulario"></p>
+
+        <label for="numeroPersonasReserva">
+      Comensales:
+    </label>
+
+    <input
+      type="number"
+      id="numeroPersonasReserva"
+      min="1"
+      max="10"
+      step="1"
       required
     >
+    <label for="meseroReserva">
+      Seleccionar mesero:
+    </label>
+
+    <select id="meseroReserva" name="mesero" required    >
     <option value="">-- Elige un mesero --</option>
   <option value="1">Ruben Var</option>
   <option value="2">Raquel Sian</option>
@@ -89,158 +117,86 @@ export class TableMapPage extends BaseComponent {
 <br>
 
     <button type="submit">
-      Confirmar apertura
+      Confirmar reserva
     </button>
 
-    <button type="button" id="cancelarDialog">
+    <button type="button" id="cancelBooking">
       Cancelar
     </button>
 
   </form>
 </dialog>
-      `
-
+  
+`
       ;
   }
-
-
-}
-function mostrarMesa(pagina, mesa) {
-  const numero = mesa.dataset.id;
-  const ocupada = mesa.classList.contains('mesasOcupada');
-
-  pagina.querySelector('#tituloMesa').textContent =
-    `Mesa ${numero}`;
-
-  pagina.querySelector('#estadoMesa').textContent =
-    ocupada ? 'Estado: Ocupada' : 'Estado: Libre';
-
-  pagina.querySelector('#infomesero').textContent = mesa.dataset.mesero ? `Mesero: ${mesa.dataset.mesero}`
-    : '';
-
-
-  pagina.querySelector('#personasMesa').textContent =
-    mesa.dataset.personas
-      ? `Comensales: ${mesa.dataset.personas}`
-      : '';
-
-  pagina.querySelector('#horaMesa').textContent =
-    mesa.dataset.hora
-      ? `Hora: ${mesa.dataset.hora}`
-      : '';
-
-  pagina.querySelector('#abrirMesa').disabled = ocupada;
-}
-
-
-// EVENTO PARA SELECCIONAR MESAS
-document.addEventListener('click', (event) => {
-
-  const pagina = event.target.closest('.table-map-page');
-
-  if (!pagina) return;
-
-  const mesa = event.target.closest('.mapa .mesas');
-
-  if (mesa) {
-    pagina.querySelectorAll('.mapa .mesas').forEach(boton => {
-      boton.classList.remove('seleccionada');
-    });
-
-    mesa.classList.add('seleccionada');
-
-    // Mostrar la información del recuadro
-    pagina.querySelector('#infoMesa').hidden = false;
-
-    // Actualizar los datos
-    mostrarMesa(pagina, mesa);
-
-    return;
+  // Ejecutar después de generar el HTML
+  afterRender() {
+    this.cargarMesas();
   }
 
-  // ABRIR FORMULARIO
-  if (event.target.id === 'abrirMesa') {
+  // Consultar las mesas desde la API
+  async cargarMesas() {
+    const mapa = this.element.querySelector('#mapaMesas');
 
-    const seleccionada = pagina.querySelector(
-      '.mapa .mesas.seleccionada'
-    );
+    try {
+      const respuesta = await fetch('http://localhost:3001/api/mesas');
 
-    if (!seleccionada ||
-      seleccionada.classList.contains('mesasOcupada')) {
-      return;
+      if (!respuesta.ok) {
+        throw new Error('Error al consultar las mesas');
+      }
+
+      const resultado = await respuesta.json();
+
+      if (!resultado.success || !Array.isArray(resultado.data)) {
+        throw new Error('La respuesta de la API no es válida');
+      }
+
+      // Ordenar las mesas numéricamente
+      const mesas = resultado.data.sort(
+        (a, b) => Number(a.numero) - Number(b.numero)
+      );
+
+      const fragmento = document.createDocumentFragment();
+
+      const clasesEstado = {
+        Libre: 'mesasLibre',
+        Ocupada: 'mesasOcupada',
+        Reservada: 'mesasReservada'
+      };
+
+      mesas.forEach(mesa => {
+        const boton = document.createElement('button');
+
+        boton.type = 'button';
+        boton.textContent = mesa.numero;
+
+        // Identificador visible
+        boton.dataset.id = mesa.numero;
+
+        // Identificador real de PostgreSQL
+        boton.dataset.dbId = mesa.id;
+
+        // Capacidad de la mesa
+        boton.dataset.capacidad = mesa.capacidad;
+
+        // Estado obtenido de PostgreSQL
+        const claseEstado = clasesEstado[mesa.estado];
+
+        if (!claseEstado) {
+          throw new Error(`Estado desconocido: ${mesa.estado}`);
+        }
+
+        boton.className = `mesas ${claseEstado}`;
+
+        fragmento.appendChild(boton);
+      });
+
+      mapa.replaceChildren(fragmento);
+
+    } catch (error) {
+      console.error('Error cargando mesas:', error);
+      mapa.textContent = 'No se pudieron cargar las mesas';
     }
-
-    const dialogo = pagina.querySelector('#dialog');
-
-    dialogo.dataset.mesaId = seleccionada.dataset.id;
-
-    pagina.querySelector('#mesaFormulario').textContent =
-      `Mesa ${seleccionada.dataset.id}`;
-
-    dialogo.showModal();
   }
-
-  // CANCELAR
-  if (event.target.id === 'cancelarDialog') {
-    pagina.querySelector('#dialog').close();
-  }
-
-});
-document.addEventListener('submit', (event) => {
-
-  if (!event.target.matches(
-    '.table-map-page #formAbrirMesa'
-  )) return;
-
-  event.preventDefault();
-
-  const formulario = event.target;
-  const pagina = formulario.closest('.table-map-page');
-  const dialogo = pagina.querySelector('#dialog');
-
-  const id = dialogo.dataset.mesaId;
-
-  const mesa = Array.from(
-    pagina.querySelectorAll('.mapa .mesas')
-  ).find(boton => boton.dataset.id === id);
-
-  const personas = Number(
-    pagina.querySelector('#numeroPersonas').value
-  );
-
-  // Validar cantidad de personas
-  if (!Number.isInteger(personas) || personas < 1) {
-    alert('Ingresa una cantidad válida de personas');
-    return;
-  }
-
-  // Validar que la mesa esté libre
-  if (!mesa || mesa.classList.contains('mesasOcupada')) {
-    alert('La mesa ya está ocupada');
-    return;
-  }
-
-  const selectMesero = pagina.querySelector('#mesero');
-  const nombreMesero = selectMesero.options[selectMesero.selectedIndex].text;
-
-  mesa.dataset.mesero = nombreMesero;
-  mesa.dataset.personas = String(personas);
-  mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
-  // Registrar datos de apertura
-  mesa.dataset.personas = String(personas);
-
-  mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
-
-  // Cambiar el estado visual
-  mesa.classList.remove('mesasLibre');
-  mesa.classList.add('mesasOcupada');
-
-  // Actualizar la información del recuadro
-  mostrarMesa(pagina, mesa);
-
-  // Cerrar formulario
-  dialogo.close();
-  formulario.reset();
-
-
-});
+}
