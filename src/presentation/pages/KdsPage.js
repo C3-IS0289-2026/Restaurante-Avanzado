@@ -3,6 +3,8 @@ import { KdsBoard } from '../components/KdsBoard.js';
 import { KdsApiClient } from '../components/KdsApiClient.js';
 
 const SEGUNDOS_ACTUALIZACION = 5;
+const UMBRAL_DEMORA = 15;
+const CATEGORIAS = ['Entradas', 'Platos Fuertes', 'Bebidas', 'Postres', 'Otros'];
 
 /**
  * Pantalla de Cocina (KDS)
@@ -14,18 +16,37 @@ export class KdsPage extends BaseComponent {
     super('div', 'kds-page');
     this.api = apiClient;
     this.intervalo = null;
+    this.tablero = null;
+    this.filtros = { soloDemorados: false, categoria: '', texto: '' };
   }
 
   template() {
+    const opciones = CATEGORIAS
+      .map(categoria => `<option value="${categoria}">${categoria}</option>`)
+      .join('');
+
     return `
       <header class="kds-header">
         <h1>Pantalla de Cocina (KDS)</h1>
         <div class="kds-resumen">
           <span id="kdsActivas">Activas: -</span>
           <span id="kdsDemoradas" class="kds-resumen-demoradas">Demoradas: -</span>
+          <span id="kdsPromedio" class="kds-kpi">Espera promedio: - min</span>
+          <span id="kdsPorcentaje" class="kds-kpi">Demoras: - %</span>
           <span id="kdsActualizado" class="kds-actualizado">Cargando...</span>
         </div>
       </header>
+      <div class="kds-filtros">
+        <label>
+          <input type="checkbox" id="filtroDemorados">
+          Solo demorados
+        </label>
+        <select id="filtroCategoria">
+          <option value="">Todas las categorías</option>
+          ${opciones}
+        </select>
+        <input type="text" id="filtroTexto" placeholder="Buscar mesa o plato">
+      </div>
       <p id="kdsMensaje" class="kds-mensaje" hidden></p>
       <div id="kdsBoardContainer" class="kds-board"></div>
     `;
@@ -37,9 +58,18 @@ export class KdsPage extends BaseComponent {
     if (typeof this.element.addEventListener !== 'function') return;
 
     this.element.addEventListener('click', evento => {
+      const botonCancelar = evento.target.closest('.kds-btn-cancelar');
+      if (botonCancelar) {
+        this.cancelar(botonCancelar.dataset.id);
+        return;
+      }
+
       const boton = evento.target.closest('.kds-btn');
       if (boton) this.avanzar(boton.dataset.id, boton);
     });
+
+    this.element.addEventListener('input', () => this.leerFiltros());
+    this.element.addEventListener('change', () => this.leerFiltros());
 
     this.cargarComandas();
     this.intervalo = setInterval(() => this.cargarComandas(), SEGUNDOS_ACTUALIZACION * 1000);
@@ -55,14 +85,61 @@ export class KdsPage extends BaseComponent {
 
     try {
       const tablero = await this.api.obtenerTablero();
-      this.element.querySelector('#kdsBoardContainer').innerHTML = new KdsBoard(tablero).template();
+      const metricas = await this.api.obtenerMetricas(UMBRAL_DEMORA);
+      this.tablero = tablero;
+      this.dibujarTablero();
       this.element.querySelector('#kdsActivas').textContent = `Activas: ${tablero.totalActivas}`;
       this.element.querySelector('#kdsDemoradas').textContent = `Demoradas: ${tablero.demoradasCount}`;
+      this.element.querySelector('#kdsPromedio').textContent =
+        `Espera promedio: ${metricas.tiempoPromedioEsperaMin} min`;
+      this.element.querySelector('#kdsPorcentaje').textContent =
+        `Demoras: ${metricas.porcentajeDemoradas} %`;
       this.element.querySelector('#kdsActualizado').textContent =
         `Actualizado ${new Date().toLocaleTimeString('es-CO')}`;
     } catch (error) {
       this.mostrarMensaje(`No se pudieron cargar los pedidos: ${error.message}`, 'error');
     }
+  }
+
+  leerFiltros() {
+    this.filtros = {
+      soloDemorados: this.element.querySelector('#filtroDemorados').checked,
+      categoria: this.element.querySelector('#filtroCategoria').value,
+      texto: this.element.querySelector('#filtroTexto').value
+    };
+    this.dibujarTablero();
+  }
+
+  filtrarComandas(comandas) {
+    const texto = this.filtros.texto.trim().toLowerCase();
+
+    return comandas.filter(comanda => {
+      if (this.filtros.soloDemorados && !comanda.es_demorado) {
+        return false;
+      }
+      if (this.filtros.categoria && comanda.plato_categoria !== this.filtros.categoria) {
+        return false;
+      }
+      if (texto) {
+        const mesa = String(comanda.mesa_numero ?? '').toLowerCase();
+        const plato = String(comanda.plato_nombre ?? '').toLowerCase();
+        if (!mesa.includes(texto) && !plato.includes(texto)) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  dibujarTablero() {
+    if (!this.tablero) return;
+
+    const tableroFiltrado = {
+      recibidos: this.filtrarComandas(this.tablero.recibidos),
+      preparacion: this.filtrarComandas(this.tablero.preparacion),
+      listos: this.filtrarComandas(this.tablero.listos)
+    };
+    this.element.querySelector('#kdsBoardContainer').innerHTML = new KdsBoard(tableroFiltrado).template();
   }
 
   /** Cambia la comanda al siguiente estado y vuelve a cargar el tablero */
@@ -77,6 +154,19 @@ export class KdsPage extends BaseComponent {
       this.mostrarMensaje(error.message, 'error');
       boton.disabled = false;
       await this.cargarComandas(); // por si el pedido cambió desde otro lado
+    }
+  }
+
+  async cancelar(id) {
+    const motivo = window.prompt(`¿Por qué se cancela el pedido #${id}?`);
+    if (motivo === null) return;
+
+    try {
+      await this.api.cancelarComanda(id, motivo);
+      this.mostrarMensaje(`Pedido #${id} cancelado.`, 'ok');
+      await this.cargarComandas();
+    } catch (error) {
+      this.mostrarMensaje(error.message, 'error');
     }
   }
 
