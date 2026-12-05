@@ -3,6 +3,7 @@ import {
   TRANSICIONES_PERMITIDAS,
   SECUENCIA_PASO
 } from '../../../domain/entities/Solicitud.js';
+import { ValidationError } from '../../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../../container.js';
 
 /**
@@ -123,6 +124,9 @@ export async function handleSolicitudesRoutes(
   if (method === 'POST' && matchCancelar) {
     const solicitudId = Number(matchCancelar[1]);
     const { motivo } = body || {};
+    if (!motivo || String(motivo).trim().length < 3) {
+      throw new ValidationError('Para cancelar debes escribir un motivo de al menos 3 caracteres.');
+    }
     const resultado = await pasoSolicitudUseCase.execute({
       solicitudId,
       nuevoEstado: ESTADOS_SOLICITUD.CANCELADO,
