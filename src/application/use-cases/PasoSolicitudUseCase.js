@@ -44,6 +44,13 @@ export class PasoSolicitudUseCase {
       throw new ValidationError('El ID de la solicitud es obligatorio para realizar el paso de estado.');
     }
 
+    if (nuevoEstado === ESTADOS_SOLICITUD.CANCELADO) {
+      const motivo = String(motivoCancelacion ?? '').trim();
+      if (motivo.length < 3) {
+        throw new ValidationError('Para cancelar debes escribir un motivo de al menos 3 caracteres.');
+      }
+    }
+
     // 1. Obtener el registro actual desde el repositorio
     const detalleExistente = await this.detalleCuentaService.getById(solicitudId);
     if (!detalleExistente) {
@@ -87,6 +94,14 @@ export class PasoSolicitudUseCase {
       estado: estadoDestino,
       notas: solicitud.notas
     });
+
+    if (
+      estadoDestino === ESTADOS_SOLICITUD.CANCELADO &&
+      this.cuentaService &&
+      typeof this.cuentaService.recalcularTotales === 'function'
+    ) {
+      await this.cuentaService.recalcularTotales(solicitud.cuenta_id, 0.08);
+    }
 
     // 5. Enriquecer datos de mesa/mesero solo si faltan y se dispone del repositorio de cuentas
     if ((!solicitud.mesa_numero || !solicitud.mesero_id) && this.cuentaService && typeof this.cuentaService.getById === 'function') {
