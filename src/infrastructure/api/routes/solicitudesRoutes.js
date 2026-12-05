@@ -19,9 +19,17 @@ export async function handleSolicitudesRoutes(
     pasoSolicitudUseCase,
     crearSolicitudUseCase,
     consultarKdsUseCase,
+    obtenerMetricasKdsUseCase,
     detalleCuentaService,
     notificacionService
   } = container;
+
+  if (method === 'GET' && path === '/api/solicitudes/kds/metricas') {
+    const metricas = await obtenerMetricasKdsUseCase.execute({
+      umbralDemoraMinutos: query.umbral
+    });
+    return sendJson(res, 200, { success: true, data: metricas });
+  }
 
   // 1. GET /api/solicitudes/estados -> Metadatos de la máquina de estados
   if (method === 'GET' && path === '/api/solicitudes/estados') {
