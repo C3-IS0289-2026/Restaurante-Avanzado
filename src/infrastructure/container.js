@@ -21,6 +21,7 @@ import { PasoSolicitudUseCase } from '../application/use-cases/PasoSolicitudUseC
 import { CrearSolicitudUseCase } from '../application/use-cases/CrearSolicitudUseCase.js';
 import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/ConsultarKdsSolicitudesUseCase.js';
 import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+import { ObtenerMetricasKdsUseCase } from '../application/use-cases/ObtenerMetricasKdsUseCase.js';
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -53,7 +54,10 @@ export function createContainer(overrides = {}) {
     checkLowStockUseCase: new CheckLowStockUseCase(
       services.ingredienteService,
       services.notificacionService
-    )
+    ),
+    obtenerMetricasKdsUseCase: new ObtenerMetricasKdsUseCase({
+      detalleCuentaService: services.detalleCuentaService
+    })
   };
 
   return {
