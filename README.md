@@ -81,3 +81,31 @@ npm run server
 # Iniciar entorno de desarrollo frontend con Vite
 npm run dev
 ```
+
+---
+
+## 🌿 Convención de Ramas
+
+Cada historia de usuario se trabaja en **una sola rama** con este formato:
+
+```text
+feature/HU-XXX-nombre-tarea
+```
+
+- `HU-XXX` es el código de la historia de usuario (por ejemplo `HU-005` o `HU-C3-03`).
+- `nombre-tarea` describe la tarea en pocas palabras, en minúsculas y separada con guiones.
+
+Ejemplos: `feature/HU-005-kds-recepcion-comandas` y `feature/HU-C3-03-kds-metricas-cancelacion`.
+
+### Reglas
+
+1. Crear la rama siempre desde `main` actualizado:
+
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b feature/HU-XXX-nombre-tarea
+   ```
+
+2. Una sola rama y un solo Pull Request por historia de usuario.
+3. No usar otros formatos, por ejemplo con el nombre de la persona o con `#`.
