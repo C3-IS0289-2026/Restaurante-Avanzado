@@ -197,6 +197,8 @@ export class NotificacionService extends BaseService {
 
   /**
    * Implementación de INotificacionPort.notifyLowStock para CheckLowStockUseCase
+   * @deprecated Duplica la traducción de StockNotificationService.notifyLowStock()
+   * (src/infrastructure/services/StockNotificationService.js), el adapter que usa container.js.
    * @param {Array<import('../../domain/entities/InventoryItem.js').InventoryItem>} lowStockItems
    * @param {number} [usuarioDestinoId=null]
    * @param {import('pg').PoolClient} [client=null]

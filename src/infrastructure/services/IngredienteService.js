@@ -51,6 +51,8 @@ export class IngredienteService extends BaseService {
   /**
    * Implementación del contrato IInventoryRepository:
    * Retorna todos los ingredientes mapeados a la entidad de dominio InventoryItem
+   * @deprecated Duplica la traducción de PgInventoryRepository.getAllItems()
+   * (src/infrastructure/repositories/PgInventoryRepository.js), el adapter que usa container.js.
    * @param {import('pg').PoolClient} [client=null]
    * @returns {Promise<Array<InventoryItem>>}
    */

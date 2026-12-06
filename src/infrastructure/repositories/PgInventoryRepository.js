@@ -1,8 +1,16 @@
 import { InventoryItem } from '../../domain/entities/InventoryItem.js';
+import { IInventoryRepository } from '../../domain/repositories/contracts.js';
 import { IngredienteService } from '../services/IngredienteService.js';
 
-export class PgInventoryRepository {
+/**
+ * Adapter (GoF, estructural, de objeto) para HU-011.2.
+ * Target: IInventoryRepository (src/domain/repositories/contracts.js).
+ * Adaptee: IngredienteService.getAll(), que devuelve filas SQL (nombre, stock_actual, punto_reorden).
+ * Traduce cada fila a la entidad de dominio InventoryItem que espera CheckLowStockUseCase.
+ */
+export class PgInventoryRepository extends IInventoryRepository {
   constructor(ingredienteService = new IngredienteService()) {
+    super();
     this.ingredienteService = ingredienteService;
   }
 
