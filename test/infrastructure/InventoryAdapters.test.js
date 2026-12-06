@@ -6,6 +6,7 @@ import { IInventoryRepository } from '../../src/domain/repositories/contracts.js
 import { PgInventoryRepository } from '../../src/infrastructure/repositories/PgInventoryRepository.js';
 import { StockNotificationService } from '../../src/infrastructure/services/StockNotificationService.js';
 import { createContainer } from '../../src/infrastructure/container.js';
+import { LowStockAlertPublisher } from '../../src/application/events/LowStockAlertPublisher.js';
 
 /**
  * Pruebas de los adapters reales de HU-011.2 (patrón Adapter, GoF estructural).
@@ -75,12 +76,15 @@ test('Adapter - container.js arma CheckLowStockUseCase con los adapters y alerta
   const notificacionFalsa = crearNotificacionServiceFalso();
   const container = createContainer({
     ingredienteService: crearIngredienteServiceFalso(),
-    notificacionService: notificacionFalsa
+    notificacionService: notificacionFalsa,
+    usuarioService: { async getAll() { return []; } }
   });
 
   const useCase = container.checkLowStockUseCase;
   assert.ok(useCase.inventoryRepository instanceof PgInventoryRepository);
-  assert.ok(useCase.notificationService instanceof StockNotificationService);
+  // El adapter de notificación llega como observador del publicador.
+  assert.ok(useCase.notificationService instanceof LowStockAlertPublisher);
+  assert.ok(useCase.notificationService.observers.some(o => o instanceof StockNotificationService));
 
   const lowStock = await useCase.execute();
 

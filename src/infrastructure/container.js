@@ -23,6 +23,8 @@ import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/Consult
 import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
 import { PgInventoryRepository } from './repositories/PgInventoryRepository.js';
 import { StockNotificationService } from './services/StockNotificationService.js';
+import { AdminStockAlertNotifier } from './services/AdminStockAlertNotifier.js';
+import { LowStockAlertPublisher } from '../application/events/LowStockAlertPublisher.js';
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -37,6 +39,13 @@ export function createContainer(overrides = {}) {
     movimientoInventarioService: overrides.movimientoInventarioService || movimientoInventarioService,
     notificacionService: overrides.notificacionService || notificacionService
   };
+
+  // HU-011.4: sujeto del Observer para alertas de stock bajo. Observadores en orden:
+  // alerta general (StockNotificationService) y alerta a cada Administrador activo.
+  const lowStockAlertPublisher = new LowStockAlertPublisher([
+    new StockNotificationService(services.notificacionService),
+    new AdminStockAlertNotifier(services.usuarioService, services.notificacionService)
+  ]);
 
   const useCases = {
     pasoSolicitudUseCase: new PasoSolicitudUseCase({
@@ -54,12 +63,13 @@ export function createContainer(overrides = {}) {
     }),
     checkLowStockUseCase: new CheckLowStockUseCase(
       new PgInventoryRepository(services.ingredienteService),
-      new StockNotificationService(services.notificacionService)
+      lowStockAlertPublisher
     )
   };
 
   return {
     ...services,
+    lowStockAlertPublisher,
     ...useCases
   };
 }
