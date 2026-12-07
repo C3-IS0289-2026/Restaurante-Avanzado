@@ -6,7 +6,7 @@ export const CATEGORIAS_PLATO = Object.freeze({
   PLATOS_FUERTES: 'Platos Fuertes',
   BEBIDAS: 'Bebidas',
   POSTRES: 'Postres',
-  OTROS: 'Otros'
+  //OTROS: 'Otros'
 });
 
 const NOMBRE_MAX = 100;            // VARCHAR(100) en la tabla plato

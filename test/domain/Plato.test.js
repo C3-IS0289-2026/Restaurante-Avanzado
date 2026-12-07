@@ -4,7 +4,7 @@ import { Plato, CATEGORIAS_PLATO } from '../../src/domain/entities/Plato.js';
 import { ValidationError } from '../../src/domain/exceptions/DomainErrors.js';
 
 const datosValidos = {
-  nombre: '  Bandeja Paisa  ',
+  nombre: '   bandeja  ',
   precio: '35000.456',
   descripcion: '  Plato típico  ',
   categoria: CATEGORIAS_PLATO.PLATOS_FUERTES
@@ -14,7 +14,7 @@ test('Entidad Plato - Creación válida normaliza nombre, precio y descripción'
   const plato = new Plato(datosValidos);
 
   assert.equal(plato.id, null);
-  assert.equal(plato.nombre, 'Bandeja Paisa');
+  assert.equal(plato.nombre, 'bandeja');
   assert.equal(plato.precio, 35000.46);
   assert.equal(plato.descripcion, 'Plato típico');
   assert.equal(plato.categoria, 'Platos Fuertes');
