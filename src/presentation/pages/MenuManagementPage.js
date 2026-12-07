@@ -1,9 +1,25 @@
 import { BaseComponent } from '../components/BaseComponent.js';
 
 export class MenuManagementPage extends BaseComponent {
-  constructor() {
-    super('div', 'menu-management-page');
+  static #instance = null;
+ constructor() {
+
+  if (MenuManagementPage.#instance !== null) {
+    return MenuManagementPage.#instance;
   }
+
+  super('div', 'menu-management-page');
+
+  MenuManagementPage.#instance = this;
+}
+static getInstance() {
+
+  if (MenuManagementPage.#instance === null) {
+    new MenuManagementPage();
+  }
+
+  return MenuManagementPage.#instance;
+}
 
   template() {
     return `
