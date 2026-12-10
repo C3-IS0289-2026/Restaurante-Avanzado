@@ -2,6 +2,7 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import dotenv from 'dotenv';
 import { handleSolicitudesRoutes } from './routes/solicitudesRoutes.js';
+import { handleIngredientesRoutes } from './routes/ingredientesRoutes.js';
 import { DomainError } from '../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../container.js';
 import { handleMesasRoutes } from './routes/mesasRoutes.js';
@@ -95,17 +96,8 @@ export function createServer({ container = defaultContainer } = {}) {
       // Parsear Body
       const body = await parseJsonBody(req);
 
-      // Despachar a rutas de solicitudes // reemplazo cr
-      const routeContext = {
-        path,
-        method,
-        query,
-        params: {},
-        body
-      };
-      
-   
-      const handledMesas = await handleMesasRoutes(
+      // Despachar a rutas de solicitudes
+      let handled = await handleSolicitudesRoutes(
         req,
         res,
         routeContext,
@@ -119,6 +111,22 @@ export function createServer({ container = defaultContainer } = {}) {
         routeContext,
         container
       );
+
+      // Despachar a rutas de ingredientes / inventario si no fue manejada
+      if (!handled && !res.writableEnded) {
+        handled = await handleIngredientesRoutes(
+          req,
+          res,
+          {
+            path,
+            method,
+            query,
+            params: {},
+            body
+          },
+          container
+        );
+      }
 
       if (!handled && !res.writableEnded) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
