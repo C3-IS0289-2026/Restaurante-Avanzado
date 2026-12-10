@@ -5,6 +5,7 @@ import { handleSolicitudesRoutes } from './routes/solicitudesRoutes.js';
 import { handleIngredientesRoutes } from './routes/ingredientesRoutes.js';
 import { DomainError } from '../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../container.js';
+import { handleMesasRoutes } from './routes/mesasRoutes.js';
 
 dotenv.config();
 
@@ -99,13 +100,15 @@ export function createServer({ container = defaultContainer } = {}) {
       let handled = await handleSolicitudesRoutes(
         req,
         res,
-        {
-          path,
-          method,
-          query,
-          params: {},
-          body
-        },
+        routeContext,
+        container
+      );
+      
+    
+      const handled = handledMesas || await handleSolicitudesRoutes(
+        req,
+        res,
+        routeContext,
         container
       );
 
