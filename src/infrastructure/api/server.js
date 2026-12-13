@@ -96,6 +96,15 @@ export function createServer({ container = defaultContainer } = {}) {
       // Parsear Body
       const body = await parseJsonBody(req);
 
+      // Contexto de la petición
+      const routeContext = {
+        path,
+        method,
+        query,
+        params: {},
+        body
+      };
+
       // Despachar a rutas de solicitudes
       let handled = await handleSolicitudesRoutes(
         req,
@@ -103,14 +112,16 @@ export function createServer({ container = defaultContainer } = {}) {
         routeContext,
         container
       );
-      
-    
-      const handled = handledMesas || await handleSolicitudesRoutes(
-        req,
-        res,
-        routeContext,
-        container
-      );
+
+      // Despachar a rutas de mesas
+      if (!handled && !res.writableEnded) {
+        handled = await handleMesasRoutes(
+          req,
+          res,
+          routeContext,
+          container
+        );
+      }
 
       // Despachar a rutas de ingredientes / inventario si no fue manejada
       if (!handled && !res.writableEnded) {
