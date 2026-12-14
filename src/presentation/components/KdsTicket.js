@@ -26,6 +26,11 @@ export class KdsTicket extends BaseComponent {
     const boton = this.textoBoton();
     const claseDemora = c.es_demorado ? 'kds-ticket--demorado' : '';
 
+    let botonCancelar = '';
+    if (this.sePuedeCancelar()) {
+      botonCancelar = `<button class="kds-btn-cancelar" data-id="${c.id}">Cancelar</button>`;
+    }
+
     return `
       <div class="kds-ticket-card ${claseDemora}">
         <div class="kds-ticket-header">
@@ -43,9 +48,7 @@ export class KdsTicket extends BaseComponent {
           ? `<button class="kds-btn" data-id="${c.id}">${boton}</button>`
           : `<p class="kds-esperando">Esperando al mesero</p>`}
 
-        ${this.sePuedeCancelar()
-          ? `<button class="kds-btn-cancelar" data-id="${c.id}">Cancelar</button>`
-          : ''}
+        ${botonCancelar}
       </div>
     `;
   }
