@@ -21,9 +21,10 @@ export class KdsPage extends BaseComponent {
   }
 
   template() {
-    const opciones = CATEGORIAS
-      .map(categoria => `<option value="${categoria}">${categoria}</option>`)
-      .join('');
+    let opciones = '';
+    for (const categoria of CATEGORIAS) {
+      opciones += `<option value="${categoria}">${categoria}</option>`;
+    }
 
     return `
       <header class="kds-header">
@@ -113,22 +114,24 @@ export class KdsPage extends BaseComponent {
   filtrarComandas(comandas) {
     const texto = this.filtros.texto.trim().toLowerCase();
 
-    return comandas.filter(comanda => {
+    const resultado = [];
+    for (const comanda of comandas) {
       if (this.filtros.soloDemorados && !comanda.es_demorado) {
-        return false;
+        continue;
       }
       if (this.filtros.categoria && comanda.plato_categoria !== this.filtros.categoria) {
-        return false;
+        continue;
       }
       if (texto) {
-        const mesa = String(comanda.mesa_numero ?? '').toLowerCase();
-        const plato = String(comanda.plato_nombre ?? '').toLowerCase();
+        const mesa = String(comanda.mesa_numero || '').toLowerCase();
+        const plato = String(comanda.plato_nombre || '').toLowerCase();
         if (!mesa.includes(texto) && !plato.includes(texto)) {
-          return false;
+          continue;
         }
       }
-      return true;
-    });
+      resultado.push(comanda);
+    }
+    return resultado;
   }
 
   dibujarTablero() {
