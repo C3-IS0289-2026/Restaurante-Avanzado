@@ -45,7 +45,7 @@ export class PasoSolicitudUseCase {
     }
 
     if (nuevoEstado === ESTADOS_SOLICITUD.CANCELADO) {
-      const motivo = String(motivoCancelacion ?? '').trim();
+      const motivo = String(motivoCancelacion || '').trim();
       if (motivo.length < 3) {
         throw new ValidationError('Para cancelar debes escribir un motivo de al menos 3 caracteres.');
       }
@@ -95,11 +95,7 @@ export class PasoSolicitudUseCase {
       notas: solicitud.notas
     });
 
-    if (
-      estadoDestino === ESTADOS_SOLICITUD.CANCELADO &&
-      this.cuentaService &&
-      typeof this.cuentaService.recalcularTotales === 'function'
-    ) {
+    if (estadoDestino === ESTADOS_SOLICITUD.CANCELADO && this.cuentaService) {
       await this.cuentaService.recalcularTotales(solicitud.cuenta_id, 0.08);
     }
 
