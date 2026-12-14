@@ -3,6 +3,7 @@ import {
   TRANSICIONES_PERMITIDAS,
   SECUENCIA_PASO
 } from '../../../domain/entities/Solicitud.js';
+import { ValidationError } from '../../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../../container.js';
 
 /**
@@ -19,9 +20,17 @@ export async function handleSolicitudesRoutes(
     pasoSolicitudUseCase,
     crearSolicitudUseCase,
     consultarKdsUseCase,
+    obtenerMetricasKdsUseCase,
     detalleCuentaService,
     notificacionService
   } = container;
+
+  if (method === 'GET' && path === '/api/solicitudes/kds/metricas') {
+    const metricas = await obtenerMetricasKdsUseCase.execute({
+      umbralDemoraMinutos: query.umbral
+    });
+    return sendJson(res, 200, { success: true, data: metricas });
+  }
 
   // 1. GET /api/solicitudes/estados -> Metadatos de la máquina de estados
   if (method === 'GET' && path === '/api/solicitudes/estados') {
@@ -115,6 +124,9 @@ export async function handleSolicitudesRoutes(
   if (method === 'POST' && matchCancelar) {
     const solicitudId = Number(matchCancelar[1]);
     const { motivo } = body || {};
+    if (!motivo || String(motivo).trim().length < 3) {
+      throw new ValidationError('Para cancelar debes escribir un motivo de al menos 3 caracteres.');
+    }
     const resultado = await pasoSolicitudUseCase.execute({
       solicitudId,
       nuevoEstado: ESTADOS_SOLICITUD.CANCELADO,

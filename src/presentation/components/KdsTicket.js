@@ -17,10 +17,19 @@ export class KdsTicket extends BaseComponent {
     return null; // En "Listo para Servir" ya lo recoge el mesero
   }
 
+  sePuedeCancelar() {
+    return this.comanda.estado !== 'Entregado' && this.comanda.estado !== 'Cancelado';
+  }
+
   template() {
     const c = this.comanda;
     const boton = this.textoBoton();
     const claseDemora = c.es_demorado ? 'kds-ticket--demorado' : '';
+
+    let botonCancelar = '';
+    if (this.sePuedeCancelar()) {
+      botonCancelar = `<button class="kds-btn-cancelar" data-id="${c.id}">Cancelar</button>`;
+    }
 
     return `
       <div class="kds-ticket-card ${claseDemora}">
@@ -38,6 +47,8 @@ export class KdsTicket extends BaseComponent {
         ${boton
           ? `<button class="kds-btn" data-id="${c.id}">${boton}</button>`
           : `<p class="kds-esperando">Esperando al mesero</p>`}
+
+        ${botonCancelar}
       </div>
     `;
   }

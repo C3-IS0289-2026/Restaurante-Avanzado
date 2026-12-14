@@ -27,6 +27,20 @@ export class KdsApiClient {
     return this._leerRespuesta(respuesta);
   }
 
+  async obtenerMetricas(umbral = 15) {
+    const respuesta = await fetch(`${this.baseUrl}/kds/metricas?umbral=${umbral}`);
+    return this._leerRespuesta(respuesta);
+  }
+
+  async cancelarComanda(id, motivo) {
+    const respuesta = await fetch(`${this.baseUrl}/${id}/cancelar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ motivo })
+    });
+    return this._leerRespuesta(respuesta);
+  }
+
   /**
    * Convierte la respuesta en JSON y lanza un error con el mensaje del backend si algo falla.
    * @private
