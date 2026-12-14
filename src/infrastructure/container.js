@@ -21,6 +21,8 @@ import { PasoSolicitudUseCase } from '../application/use-cases/PasoSolicitudUseC
 import { CrearSolicitudUseCase } from '../application/use-cases/CrearSolicitudUseCase.js';
 import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/ConsultarKdsSolicitudesUseCase.js';
 import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+import { PgInventoryRepository } from './repositories/PgInventoryRepository.js';
+import { StockNotificationService } from './services/StockNotificationService.js';
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -51,8 +53,8 @@ export function createContainer(overrides = {}) {
       detalleCuentaService: services.detalleCuentaService
     }),
     checkLowStockUseCase: new CheckLowStockUseCase(
-      services.ingredienteService,
-      services.notificacionService
+      new PgInventoryRepository(services.ingredienteService),
+      new StockNotificationService(services.notificacionService)
     )
   };
 
