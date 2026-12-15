@@ -56,7 +56,7 @@ document.getElementById('btn-kds').addEventListener('click', () => {
 });
 
 document.getElementById('btn-menu').addEventListener('click', () => {
-  renderView(new MenuManagementPage());
+  renderView(MenuManagementPage.getInstance());
 });
 
 document.getElementById('btn-recipe').addEventListener('click', () => {

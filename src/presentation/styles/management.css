@@ -29,3 +29,93 @@
   padding: 0.5rem;
   margin-top: 0.5rem;
 }
+
+.menu-management-page .management-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  padding: 20px;
+}
+
+.menu-management-page .list-section,
+.menu-management-page .form-section {
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.menu-management-page .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.menu-management-page input,
+.menu-management-page select,
+.menu-management-page textarea {
+  padding: 9px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.menu-management-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-management-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.menu-management-page th,
+.menu-management-page td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.menu-management-page button {
+  padding: 8px 12px;
+  margin: 3px;
+  background: #245da8;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.menu-management-page .activo {
+  color: green;
+  font-weight: bold;
+}
+
+.menu-management-page .inactivo {
+  color: red;
+  font-weight: bold;
+}
+
+.menu-management-page .mensaje-exito {
+  background: #dcfce7;
+  color: #166534;
+  padding: 12px;
+}
+
+.menu-management-page .mensaje-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px;
+}
+
+@media (max-width: 850px) {
+  .menu-management-page .management-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

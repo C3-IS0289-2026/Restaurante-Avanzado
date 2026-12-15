@@ -21,6 +21,7 @@ import { PasoSolicitudUseCase } from '../application/use-cases/PasoSolicitudUseC
 import { CrearSolicitudUseCase } from '../application/use-cases/CrearSolicitudUseCase.js';
 import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/ConsultarKdsSolicitudesUseCase.js';
 import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+import { GestionarPlatoUseCase } from '../application/use-cases/GestionarPlatoUseCase.js';
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -37,6 +38,9 @@ export function createContainer(overrides = {}) {
   };
 
   const useCases = {
+    gestionarPlatoUseCase: new GestionarPlatoUseCase({
+  platoService: services.platoService
+}),
     pasoSolicitudUseCase: new PasoSolicitudUseCase({
       detalleCuentaService: services.detalleCuentaService,
       notificacionService: services.notificacionService,

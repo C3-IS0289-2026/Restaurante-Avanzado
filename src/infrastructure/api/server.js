@@ -6,6 +6,7 @@ import { handleIngredientesRoutes } from './routes/ingredientesRoutes.js';
 import { DomainError } from '../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../container.js';
 import { handleMesasRoutes } from './routes/mesasRoutes.js';
+import { handlePlatosRoutes } from './routes/platosRoutes.js';
 
 dotenv.config();
 
@@ -138,6 +139,15 @@ export function createServer({ container = defaultContainer } = {}) {
           container
         );
       }
+      // Despachar a rutas de platos
+if (!handled && !res.writableEnded) {
+  handled = await handlePlatosRoutes(
+    req,
+    res,
+    routeContext,
+    container
+  );
+}
 
       if (!handled && !res.writableEnded) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
