@@ -5,6 +5,7 @@ import { handleSolicitudesRoutes } from './routes/solicitudesRoutes.js';
 import { handleIngredientesRoutes } from './routes/ingredientesRoutes.js';
 import { DomainError } from '../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../container.js';
+import { handlePlatosRoutes } from './routes/platosRoutes.js';
 
 dotenv.config();
 
@@ -124,7 +125,20 @@ export function createServer({ container = defaultContainer } = {}) {
           container
         );
       }
-
+if (!handled && !res.writableEnded) {
+  handled = await handlePlatosRoutes(
+    req,
+    res,
+    {
+      path,
+      method,
+      query,
+      params: {},
+      body
+    },
+    container
+  );
+}
       if (!handled && !res.writableEnded) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
