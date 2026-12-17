@@ -222,6 +222,9 @@ export class TableMapPage extends BaseComponent {
   }
   // Ejecutar después de generar el HTML
   afterRender() {
+    if (typeof this.element.querySelectorAll !== 'function') {
+      return;
+    }
 
     const tarjetas = this.element
       .querySelectorAll('.tarjeta-filtro');
