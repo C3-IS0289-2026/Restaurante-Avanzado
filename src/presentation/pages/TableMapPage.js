@@ -1,6 +1,7 @@
 import { BaseComponent } from '../components/BaseComponent.js';
 import { registrarEventosMesas } from './TableMapEvents.js';
 import { TableApiClient } from '../components/TableApiClient.js';
+import { TableItem } from '../components/TableItem.js';
 
 export class TableMapPage extends BaseComponent {
   constructor(api = new TableApiClient()) {
@@ -252,12 +253,16 @@ export class TableMapPage extends BaseComponent {
     });
   
     if (this.elementEventos !== this.element) {
-  
+
       registrarEventosMesas(
         this.element,
         this.api,
         () => {
           this.actualizarResumenMesas();
+        },
+        async () => {
+          this.element.querySelector('#infoMesa').hidden = true;
+          await this.cargarMesas();
         }
       );
   
@@ -345,41 +350,15 @@ export class TableMapPage extends BaseComponent {
 
       const fragmento = document.createDocumentFragment();
 
-      const clasesEstado = {
-        Libre: 'mesasLibre',
-        Ocupada: 'mesasOcupada',
-        Reservada: 'mesasReservada'
-      };
-
       mesas.forEach(mesa => {
-        const boton = document.createElement('button');
 
-        boton.type = 'button';
-        boton.textContent = mesa.numero;
-
-        // Identificador visible
-        boton.dataset.id = mesa.numero;
-
-        // Identificador real de PostgreSQL
-        boton.dataset.dbId = mesa.id;
-
-        // Capacidad de la mesa
-        boton.dataset.capacidad = mesa.capacidad;
-
-        // Estado actual de la mesa
-        boton.dataset.estado = mesa.estado;
-
-        // Estado obtenido de PostgreSQL
-        const claseEstado = clasesEstado[mesa.estado];
-
-        if (!claseEstado) {
-          throw new Error(`Estado desconocido: ${mesa.estado}`);
-        }
-
-        boton.className = `mesas ${claseEstado}`;
-
-        fragmento.appendChild(boton);
+        const componente = new TableItem(mesa);
+      
+        fragmento.appendChild(componente.render());
+      
       });
+
+      
 
       mapa.replaceChildren(fragmento);
       this.actualizarContadores(mesas);

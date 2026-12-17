@@ -58,7 +58,7 @@
 }
 
  // EVENTO PARA SELECCIONAR MESAS
- export function registrarEventosMesas(pagina, api, alCambiarEstado) {
+ export function registrarEventosMesas(pagina,api,alCambiarEstado,alCrearMesa) {
  pagina.addEventListener('click', (event) => {
 
   const pagina = event.target.closest('.table-map-page');
@@ -83,7 +83,21 @@
 
     return;
   }
+// ABRIR FORMULARIO DE CREACIÓN DE MESA
+if (event.target.id === 'crearMesa') {
 
+  pagina.querySelector('#dialogoCrearMesa').showModal();
+
+  return;
+}
+
+// CANCELAR CREACIÓN DE MESA
+if (event.target.id === 'cancelarCrearMesa') {
+
+  pagina.querySelector('#dialogoCrearMesa').close();
+
+  return;
+}
   // ABRIR FORMULARIO
 
   if (event.target.id === 'abrirMesa') {
@@ -271,5 +285,68 @@ formulario.reset();
 alCambiarEstado();
 
   });
+  // EVENTO PARA CREAR UNA NUEVA MESA
+
+pagina.addEventListener('submit', async (event) => {
+
+  if (!event.target.matches('#formCrearMesa'))
+    return;
+
+  event.preventDefault();
+
+  const formulario = event.target;
+
+  const dialogo = pagina.querySelector('#dialogoCrearMesa');
+
+  const numero = formulario
+    .querySelector('#numeroNuevaMesa').value.trim();
+
+  const capacidad = Number(
+    formulario.querySelector('#capacidadNuevaMesa').value
+  );
+
+  // Validar nombre de la mesa
+  if (numero === '') {
+    alert('Ingresa el nombre de la mesa');
+    return;
+  }
+
+  // Validar capacidad
+  if (!Number.isInteger(capacidad) || capacidad < 1) {
+    alert('Ingresa una capacidad válida');
+    return;
+  }
+
+  const boton = formulario.querySelector('button[type="submit"]');
+
+  boton.disabled = true;
+
+  try {
+
+    // Registrar mesa en PostgreSQL
+    await api.crearMesa({
+      numero,
+      capacidad
+    });
+
+    dialogo.close();
+    formulario.reset();
+
+  } catch (error) {
+
+    console.error('Error creando mesa:', error);
+    alert(error.message);
+    return;
+
+  } finally {
+
+    boton.disabled = false;
+
+  }
+
+  // Actualizar el mapa
+  await alCrearMesa();
+
+});
 }
 
