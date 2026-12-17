@@ -6,40 +6,16 @@ export class TableMapPage extends BaseComponent {
   constructor(api = new TableApiClient()) {
     super('div', 'table-map-page');
     this.api = api;
+    this.estadoFiltro = '';
   }
 
   template() {
     return `
       <h1>Mapa de Mesas</h1>
-      <div class="filtros-mesas">
-  <label for="filtroEstado">Filtrar por estado:</label>
-
-  <select id="filtroEstado">
-    <option value="">Todas las mesas</option>
-    <option value="Libre">Libres</option>
-    <option value="Ocupada">Ocupadas</option>
-    <option value="Reservada">Reservadas</option>
-  </select>
-</div>
-      <div class="resumen-mesas">
-
-  <span>
-    Total: <strong id="totalMesas">0</strong>
-  </span>
-
-  <span>
-    Libres: <strong id="totalLibres">0</strong>
-  </span>
-
-  <span>
-    Ocupadas: <strong id="totalOcupadas">0</strong>
-  </span>
-
-  <span>
-    Reservadas: <strong id="totalReservadas">0</strong>
-  </span>
-
-</div>
+      <button id="crearMesa" type="button">
+  Crear nueva mesa
+</button>
+    
       <div class="tables-grid" id="tablesGrid">
         <!-- Renderizar mesas aquí -->
          <div class="contenedor">
@@ -68,14 +44,96 @@ export class TableMapPage extends BaseComponent {
   </div>
 
 </div>
+
+
+  <div class="resumen-mesas">
+
+    <button type="button"
+      class="tarjeta-filtro tarjeta-total activa"
+      data-estado=""
+      aria-pressed="true">
+      <strong id="totalMesas">0</strong>
+      <span>Total</span>
+    </button>
+
+    <button type="button"
+      class="tarjeta-filtro tarjeta-libres"
+      data-estado="Libre"
+      aria-pressed="false">
+      <strong id="totalLibres">0</strong>
+      <span>Libres</span>
+    </button>
+
+    <button type="button"
+      class="tarjeta-filtro tarjeta-ocupadas"
+      data-estado="Ocupada"
+      aria-pressed="false">
+      <strong id="totalOcupadas">0</strong>
+      <span>Ocupadas</span>
+    </button>
+
+    <button type="button"
+      class="tarjeta-filtro tarjeta-reservadas"
+      data-estado="Reservada"
+      aria-pressed="false">
+      <strong id="totalReservadas">0</strong>
+      <span>Reservadas</span>
+    </button>
+
+  </div>
+
 </figure>
+
         
         <div class="mapa" id="mapaMesas">
   <p>Cargando mesas...</p>
 </div>
   </div>
       </div>
+<dialog id="dialogoCrearMesa">
 
+  <form id="formCrearMesa">
+
+    <h2>Crear nueva mesa</h2>
+
+    <label for="numeroNuevaMesa">
+      Nombre de la mesa:
+    </label>
+
+    <input
+      type="text"
+      id="numeroNuevaMesa"
+      placeholder="Ejemplo: Mesa 16"
+      required
+    >
+
+    <br><br>
+
+    <label for="capacidadNuevaMesa">
+      Capacidad:
+    </label>
+
+    <input
+      type="number"
+      id="capacidadNuevaMesa"
+      min="1"
+      step="1"
+      required
+    >
+
+    <br><br>
+
+    <button type="submit">
+      Crear mesa
+    </button>
+
+    <button type="button" id="cancelarCrearMesa">
+      Cancelar
+    </button>
+
+  </form>
+
+</dialog>
     <dialog id="abrir">
   <form id="formAbrirMesa">
 
@@ -164,10 +222,33 @@ export class TableMapPage extends BaseComponent {
   // Ejecutar después de generar el HTML
   afterRender() {
 
-    const filtro = this.element.querySelector('#filtroEstado');
+    const tarjetas = this.element
+      .querySelectorAll('.tarjeta-filtro');
   
-    filtro.addEventListener('change', () => {
-      this.aplicarFiltro();
+    tarjetas.forEach(tarjeta => {
+  
+      const activa =
+        tarjeta.dataset.estado === this.estadoFiltro;
+  
+      tarjeta.classList.toggle('activa', activa);
+      tarjeta.setAttribute('aria-pressed', String(activa));
+  
+      tarjeta.addEventListener('click', () => {
+  
+        this.estadoFiltro = tarjeta.dataset.estado;
+  
+        tarjetas.forEach(item => {
+          item.classList.remove('activa');
+          item.setAttribute('aria-pressed', 'false');
+        });
+  
+        tarjeta.classList.add('activa');
+        tarjeta.setAttribute('aria-pressed', 'true');
+  
+        this.aplicarFiltro();
+  
+      });
+  
     });
   
     if (this.elementEventos !== this.element) {
@@ -182,13 +263,12 @@ export class TableMapPage extends BaseComponent {
   
       this.elementEventos = this.element;
     }
-
+  
     this.cargarMesas();
   }
 
   aplicarFiltro() {
-    const estado = this.element
-      .querySelector('#filtroEstado').value;
+    const estado = this.estadoFiltro;
 
     const mesas = this.element
       .querySelectorAll('#mapaMesas .mesas');
