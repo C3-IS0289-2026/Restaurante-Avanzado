@@ -17,10 +17,12 @@ import {
   notificacionService
 } from './services/index.js';
 
+import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+import { GestionarMesaUseCase } from '../application/use-cases/GestionarMesaUseCase.js';
 import { PasoSolicitudUseCase } from '../application/use-cases/PasoSolicitudUseCase.js';
 import { CrearSolicitudUseCase } from '../application/use-cases/CrearSolicitudUseCase.js';
 import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/ConsultarKdsSolicitudesUseCase.js';
-import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -37,6 +39,9 @@ export function createContainer(overrides = {}) {
   };
 
   const useCases = {
+    gestionarMesaUseCase: new GestionarMesaUseCase({
+      mesaService: services.mesaService
+    }),
     pasoSolicitudUseCase: new PasoSolicitudUseCase({
       detalleCuentaService: services.detalleCuentaService,
       notificacionService: services.notificacionService,
