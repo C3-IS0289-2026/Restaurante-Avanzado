@@ -32,7 +32,9 @@ export class ConsultarInventarioUseCase {
   async historial(ingredienteId) {
     const id = toIngredienteId(ingredienteId);
     const fila = await this.ingredienteService.getById(id);
-    if (!fila) throw new EntityNotFoundError('Ingrediente', id);
+    if (!fila) {
+      throw new EntityNotFoundError('Ingrediente', id, `Ingrediente con ID ${id} no encontrado.`);
+    }
     const filas = await this.movimientoInventarioService.getByIngredienteId(id);
     const movimientos = filas.toSorted((a, b) =>
       new Date(a.fecha_movimiento) - new Date(b.fecha_movimiento) || a.id - b.id

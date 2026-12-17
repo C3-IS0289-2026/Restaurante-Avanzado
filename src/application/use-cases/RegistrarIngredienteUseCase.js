@@ -1,10 +1,13 @@
 import { InventoryItem } from '../../domain/entities/InventoryItem.js';
 import { ValidationError } from '../../domain/exceptions/DomainErrors.js';
+import { Cantidad } from '../../domain/value-objects/Cantidad.js';
 import { toInventoryItem } from '../mappers/IngredienteMapper.js';
 
 function validarNumero(valor, campo) {
-  if (valor == null) return 0;
-  if (typeof valor === 'number' || (typeof valor === 'string' && valor.trim())) return valor;
+  valor ??= 0;
+  if (typeof valor === 'number' || (typeof valor === 'string' && valor.trim())) {
+    return new Cantidad(valor, { allowZero: true, fieldName: campo }).value;
+  }
   throw new ValidationError(`${campo} debe ser un número válido`);
 }
 

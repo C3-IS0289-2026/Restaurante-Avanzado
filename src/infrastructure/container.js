@@ -21,6 +21,9 @@ import { PasoSolicitudUseCase } from '../application/use-cases/PasoSolicitudUseC
 import { CrearSolicitudUseCase } from '../application/use-cases/CrearSolicitudUseCase.js';
 import { ConsultarKdsSolicitudesUseCase } from '../application/use-cases/ConsultarKdsSolicitudesUseCase.js';
 import { CheckLowStockUseCase } from '../application/use-cases/CheckLowStockUseCase.js';
+import { RegistrarMovimientoInventarioUseCase } from '../application/use-cases/RegistrarMovimientoInventarioUseCase.js';
+import { RegistrarIngredienteUseCase } from '../application/use-cases/RegistrarIngredienteUseCase.js';
+import { ConsultarInventarioUseCase } from '../application/use-cases/ConsultarInventarioUseCase.js';
 
 export function createContainer(overrides = {}) {
   const services = {
@@ -53,7 +56,19 @@ export function createContainer(overrides = {}) {
     checkLowStockUseCase: new CheckLowStockUseCase(
       services.ingredienteService,
       services.notificacionService
-    )
+    ),
+    registrarMovimientoInventarioUseCase: new RegistrarMovimientoInventarioUseCase({
+      ingredienteService: services.ingredienteService,
+      movimientoInventarioService: services.movimientoInventarioService,
+      notificacionService: services.notificacionService
+    }),
+    registrarIngredienteUseCase: new RegistrarIngredienteUseCase({
+      ingredienteService: services.ingredienteService
+    }),
+    consultarInventarioUseCase: new ConsultarInventarioUseCase({
+      ingredienteService: services.ingredienteService,
+      movimientoInventarioService: services.movimientoInventarioService
+    })
   };
 
   return {

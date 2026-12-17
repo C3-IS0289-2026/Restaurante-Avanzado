@@ -111,6 +111,8 @@ test('Los datos inválidos se rechazan antes de consultar el ingrediente', async
 
 test('Un ingrediente inexistente impide registrar el movimiento', async () => {
   const { caso, registros } = preparar();
-  await assert.rejects(caso.execute({ ...entrada, ingredienteId: 99 }), EntityNotFoundError);
+  await assert.rejects(caso.execute({ ...entrada, ingredienteId: 99 }), error =>
+    error instanceof EntityNotFoundError && error.message === 'Ingrediente con ID 99 no encontrado.'
+  );
   assert.deepEqual(registros, []);
 });

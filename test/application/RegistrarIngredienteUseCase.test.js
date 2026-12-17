@@ -41,6 +41,16 @@ test('RegistrarIngrediente asigna cero a valores nulos u omitidos', async () => 
   assert.equal(registros[0].punto_reorden, 0);
 });
 
+test('RegistrarIngrediente identifica el campo con cantidad negativa', async () => {
+  const { caso, registros } = preparar();
+  for (const campo of ['stock_actual', 'punto_reorden']) {
+    await assert.rejects(caso.execute({ ...datos, [campo]: -1 }), error =>
+      error instanceof ValidationError && error.message === `${campo} debe ser un número mayor o igual a 0`
+    );
+  }
+  assert.deepEqual(registros, []);
+});
+
 test('RegistrarIngrediente rechaza campos vacíos, negativos o no numéricos antes de crear', async () => {
   const { caso, registros } = preparar();
   for (const cambio of [

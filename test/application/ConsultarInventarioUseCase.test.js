@@ -69,6 +69,7 @@ test('historial rechaza identificadores inválidos y devuelve 404 para un ingred
     await assert.rejects(caso.historial(id), ValidationError);
   }
   await assert.rejects(caso.historial(99), error =>
-    error instanceof EntityNotFoundError && error.httpStatus === 404
+    error instanceof EntityNotFoundError && error.httpStatus === 404 &&
+    error.message === 'Ingrediente con ID 99 no encontrado.'
   );
 });

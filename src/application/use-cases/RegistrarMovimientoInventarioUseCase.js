@@ -30,7 +30,9 @@ export class RegistrarMovimientoInventarioUseCase {
     }
     const monto = new Cantidad(cantidad, { fieldName: 'cantidad' }).value;
     const fila = await this.ingredienteService.getById(id);
-    if (!fila) throw new EntityNotFoundError('Ingrediente', id);
+    if (!fila) {
+      throw new EntityNotFoundError('Ingrediente', id, `Ingrediente con ID ${id} no encontrado.`);
+    }
 
     const item = toInventoryItem(fila);
     if (esSalida(tipoMovimiento)) {

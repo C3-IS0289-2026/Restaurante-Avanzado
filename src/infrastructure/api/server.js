@@ -6,6 +6,7 @@ import { handleIngredientesRoutes } from './routes/ingredientesRoutes.js';
 import { DomainError } from '../../domain/exceptions/DomainErrors.js';
 import { defaultContainer } from '../container.js';
 import { handleMesasRoutes } from './routes/mesasRoutes.js';
+import { handleInventarioRoutes } from './routes/inventarioRoutes.js';
 
 dotenv.config();
 
@@ -116,6 +117,15 @@ export function createServer({ container = defaultContainer } = {}) {
       // Despachar a rutas de mesas
       if (!handled && !res.writableEnded) {
         handled = await handleMesasRoutes(
+          req,
+          res,
+          routeContext,
+          container
+        );
+      }
+
+      if (!handled && !res.writableEnded) {
+        handled = await handleInventarioRoutes(
           req,
           res,
           routeContext,
