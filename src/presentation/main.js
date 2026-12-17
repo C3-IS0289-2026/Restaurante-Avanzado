@@ -4,10 +4,10 @@ import { TableMapPage } from './pages/TableMapPage.js';
 import { OrderTakingPage } from './pages/OrderTakingPage.js';
 import { KdsPage } from './pages/KdsPage.js';
 import { MenuManagementPage } from './pages/MenuManagementPage.js';
+import { InventoryDashboardPage } from './pages/InventoryDashboardPage.js';
 
 // Importación de componentes para las otras vistas
 import { RecipeBuilder } from './components/RecipeBuilder.js';
-import { InventoryForm } from './components/InventoryForm.js';
 
 // Importación de estilos
 import './styles/tables.css';
@@ -15,6 +15,7 @@ import './styles/order.css';
 import './styles/kds.css';
 import './styles/management.css';
 import './styles/recipe.css';
+import './styles/inventory.css';
 
 document.querySelector('#app').innerHTML = `
   <div style="padding: 1rem; background: #eee; margin-bottom: 1rem;">
@@ -64,5 +65,5 @@ document.getElementById('btn-recipe').addEventListener('click', () => {
 });
 
 document.getElementById('btn-inventory').addEventListener('click', () => {
-  renderView(new InventoryForm());
+  renderView(new InventoryDashboardPage());
 });

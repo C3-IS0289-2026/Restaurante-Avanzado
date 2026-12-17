@@ -1,0 +1,138 @@
+.inventory-dashboard {
+  max-width: 1150px;
+  margin: auto;
+  text-align: left;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-dashboard section,
+.inventory-dashboard #inv-feedback:not(:empty) {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.inventory-dashboard h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.inventory-dashboard .inv-alertas-panel {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.inv-alertas-panel h2,
+.inv-error {
+  color: #991b1b;
+}
+
+.inv-lista-alertas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.inv-lista-alertas p {
+  margin: .5rem 0 0;
+}
+
+.inv-nivel-agotado,
+.inv-nivel-critico {
+  display: inline-block;
+  margin-left: .5rem;
+  padding: .2rem .5rem;
+  border-radius: 1rem;
+  font-size: .75rem;
+  font-weight: bold;
+  background: #991b1b;
+  color: white;
+}
+
+.inv-nivel-critico {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.inventory-dashboard form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .6rem;
+}
+
+.inventory-dashboard label {
+  display: grid;
+  gap: .4rem;
+  flex: 1 1 150px;
+  font-size: .9rem;
+}
+
+.inventory-dashboard input,
+.inventory-dashboard select,
+.inventory-dashboard button {
+  min-width: 0;
+  padding: .6rem;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.inventory-dashboard button {
+  background: #115e59;
+  color: white;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+.inventory-dashboard button:hover {
+  background: #134e4a;
+}
+
+.inventory-dashboard button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.inventory-dashboard [data-historial] {
+  background: white;
+  color: #115e59;
+  border-color: currentColor;
+}
+
+.inventory-dashboard table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .9rem;
+}
+
+.inventory-dashboard thead {
+  background: #f1f5f9;
+}
+
+.inventory-dashboard th,
+.inventory-dashboard td {
+  padding: .75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.inventory-dashboard td input {
+  width: 6rem;
+}
+
+.inventory-dashboard #inv-feedback:not(:empty) {
+  position: sticky;
+  top: .5rem;
+  color: #115e59;
+  border-color: currentColor;
+}
+
+.inventory-dashboard #inv-feedback.inv-aviso {
+  color: #92400e;
+  background: #fffbeb;
+}

@@ -124,6 +124,17 @@ export class InventoryItem extends Entity {
     return this.quantity;
   }
 
+  /** Cantidad faltante para alcanzar el mínimo. */
+  deficit() {
+    return Math.max(0, this.minStock - this.quantity);
+  }
+
+  /** Nivel de alerta según el stock disponible. */
+  alertLevel() {
+    if (!this.isLowStock()) return null;
+    return this.quantity === 0 ? 'AGOTADO' : 'CRITICO';
+  }
+
   toJSON() {
     return {
       id: this.id,
