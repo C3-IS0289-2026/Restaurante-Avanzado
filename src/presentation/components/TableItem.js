@@ -1,18 +1,38 @@
 import { BaseComponent } from './BaseComponent.js';
 
 export class TableItem extends BaseComponent {
-  constructor({ id, capacity, status } = {}) {
-    super('div', `table-item status-${status}`);
-    this.id = id;
-    this.capacity = capacity;
-    this.status = status; // Ej: 'libre', 'ocupada'
-  }
+  constructor({ id, numero, capacidad, estado } = {}) {
 
+    super('button', `mesas mesas${estado}`);
+  
+    this.id = id;
+    this.numero = numero;
+    this.capacidad = capacidad;
+    this.estado = estado;
+  }
   template() {
-    this.className = `table-item status-${this.status}`;
     return `
-      <span class="table-id">Mesa ${this.id}</span>
-      <span class="table-capacity">Capacidad: ${this.capacity}</span>
+      <span class="table-id"></span>
+      <span class="table-capacity"></span>
     `;
+  }
+  afterRender() {
+
+    if (typeof this.element.querySelector !== 'function') {
+      return;
+    }
+  
+    this.element.type = 'button';
+  
+    this.element.dataset.id = this.numero;
+    this.element.dataset.dbId = this.id;
+    this.element.dataset.capacidad = this.capacidad;
+    this.element.dataset.estado = this.estado;
+  
+    this.element.querySelector('.table-id')
+      .textContent = this.numero;
+  
+    this.element.querySelector('.table-capacity')
+      .textContent = `Capacidad: ${this.capacidad}`;
   }
 }

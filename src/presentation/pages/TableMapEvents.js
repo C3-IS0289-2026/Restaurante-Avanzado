@@ -4,7 +4,7 @@
   const ocupada = mesa.classList.contains('mesasOcupada');
   const reservada = mesa.classList.contains('mesasReservada');
 
-  pagina.querySelector('#tituloMesa').textContent = `Mesa ${numero}`;
+  pagina.querySelector('#tituloMesa').textContent = numero;
 
   let textoEstado = 'Libre';
 
@@ -26,8 +26,40 @@
   const noDisponible = ocupada || reservada; pagina.querySelector('#abrirMesa').disabled = noDisponible; pagina.querySelector('#reservaMesa').disabled = noDisponible;
  }
 
+ async function guardarEstadoMesa(api, mesa, estado) {
+
+  try {
+
+    await api.cambiarEstado(
+      Number(mesa.dataset.dbId),
+      estado
+    );
+
+    mesa.classList.remove(
+      'mesasLibre',
+      'mesasOcupada',
+      'mesasReservada'
+    );
+
+    mesa.classList.add(`mesas${estado}`);
+
+    mesa.dataset.estado = estado;
+
+    return true;
+
+  } catch (error) {
+
+    console.error('Error actualizando mesa:', error);
+
+    alert('No se pudo actualizar el estado de la mesa');
+
+    return false;
+  }
+}
+
  // EVENTO PARA SELECCIONAR MESAS
- document.addEventListener('click', (event) => {
+ export function registrarEventosMesas(pagina,api,alCambiarEstado,alCrearMesa) {
+ pagina.addEventListener('click', (event) => {
 
   const pagina = event.target.closest('.table-map-page');
 
@@ -51,7 +83,21 @@
 
     return;
   }
+// ABRIR FORMULARIO DE CREACIÓN DE MESA
+if (event.target.id === 'crearMesa') {
 
+  pagina.querySelector('#dialogoCrearMesa').showModal();
+
+  return;
+}
+
+// CANCELAR CREACIÓN DE MESA
+if (event.target.id === 'cancelarCrearMesa') {
+
+  pagina.querySelector('#dialogoCrearMesa').close();
+
+  return;
+}
   // ABRIR FORMULARIO
 
   if (event.target.id === 'abrirMesa') {
@@ -67,7 +113,7 @@
     const dialogo = pagina.querySelector('#abrir');
     dialogo.dataset.mesaId = seleccionada.dataset.id;
 
-    pagina.querySelector('#mesaFormulario').textContent = `Mesa ${seleccionada.dataset.id}`;
+    pagina.querySelector('#mesaFormulario').textContent = seleccionada.dataset.id;
 
     dialogo.showModal();
   }
@@ -83,7 +129,7 @@
 
     dialogo.dataset.mesaId = seleccionada.dataset.id;
 
-    pagina.querySelector('#mesareservaFormulario').textContent =`Mesa ${seleccionada.dataset.id}`;
+    pagina.querySelector('#mesareservaFormulario').textContent = seleccionada.dataset.id;
     dialogo.showModal();
   }
 
@@ -96,9 +142,9 @@
     pagina.querySelector('#reserva').close();
   }
 
- });
+});
 
- document.addEventListener('submit', (event) => {
+pagina.addEventListener('submit', async (event) => {
 
   if (!event.target.matches('.table-map-page #formAbrirMesa'))
     return;
@@ -128,28 +174,43 @@
     return;
   }
 
+  const capacidad = Number(mesa.dataset.capacidad);
+
+if (personas > capacidad) {
+  alert(`Esta mesa tiene capacidad máxima de ${capacidad} personas`);
+  return;
+}
+
   const selectMesero = formulario.querySelector('#meseroAbrir');
   const nombreMesero = selectMesero.options[selectMesero.selectedIndex].text;
+// Guardar el estado en PostgreSQL
+const guardado = await guardarEstadoMesa(
+  api,
+  mesa,
+  'Ocupada'
+);
 
-  mesa.dataset.mesero = nombreMesero;
-  mesa.dataset.personas = String(personas);
-  mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
+if (!guardado) {
+  return;
+}
 
-  // Cambiar el estado visual
-  mesa.classList.remove('mesasLibre');
-  mesa.classList.add('mesasOcupada');
+mesa.dataset.mesero = nombreMesero;
+mesa.dataset.personas = String(personas);
+mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
 
-  // Actualizar la información del recuadro
-  mostrarMesa(pagina, mesa);
+// Actualizar la información del recuadro
+mostrarMesa(pagina, mesa);
 
-  // Cerrar formulario
-  dialogo.close();
-  formulario.reset();
+// Cerrar formulario
+dialogo.close();
+formulario.reset();
 
+// Actualizar contadores y filtros
+alCambiarEstado();
  });
 
  
-document.addEventListener('submit', (event) => {
+ pagina.addEventListener('submit', async (event) => {
 
  if (!event.target.matches('.table-map-page #formReservarMesa'))
    return;
@@ -186,27 +247,106 @@ document.addEventListener('submit', (event) => {
    return;
  }
 
+ const capacidad = Number(mesa.dataset.capacidad);
+
+if (personas > capacidad) {
+  alert(`Esta mesa tiene capacidad máxima de ${capacidad} personas`);
+  return;
+}
  const selectMesero = formulario.querySelector('#meseroReserva');
 
  const nombreMesero =
    selectMesero.options[selectMesero.selectedIndex].text;
 
- // Registrar datos de reserva
- mesa.dataset.mesero = nombreMesero;
- mesa.dataset.personas = String(personas);
- mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
+ // Guardar la reserva en PostgreSQL
+const guardado = await guardarEstadoMesa(
+  api,
+  mesa,
+  'Reservada'
+);
 
- // Cambiar el estado visual
- mesa.classList.remove('mesasLibre');
- mesa.classList.add('mesasReservada');
+if (!guardado) {
+  return;
+}
 
- // Actualizar la información
- mostrarMesa(pagina, mesa);
+// Registrar datos de reserva
+mesa.dataset.mesero = nombreMesero;
+mesa.dataset.personas = String(personas);
+mesa.dataset.hora = new Date().toLocaleTimeString('es-CO');
 
- // Cerrar formulario
- dialogo.close();
- formulario.reset();
+// Actualizar la información
+mostrarMesa(pagina, mesa);
+
+// Cerrar formulario
+dialogo.close();
+formulario.reset();
+
+// Actualizar contadores y filtros
+alCambiarEstado();
+
+  });
+  // EVENTO PARA CREAR UNA NUEVA MESA
+
+pagina.addEventListener('submit', async (event) => {
+
+  if (!event.target.matches('#formCrearMesa'))
+    return;
+
+  event.preventDefault();
+
+  const formulario = event.target;
+
+  const dialogo = pagina.querySelector('#dialogoCrearMesa');
+
+  const numero = formulario
+    .querySelector('#numeroNuevaMesa').value.trim();
+
+  const capacidad = Number(
+    formulario.querySelector('#capacidadNuevaMesa').value
+  );
+
+  // Validar nombre de la mesa
+  if (numero === '') {
+    alert('Ingresa el nombre de la mesa');
+    return;
+  }
+
+  // Validar capacidad
+  if (!Number.isInteger(capacidad) || capacidad < 1) {
+    alert('Ingresa una capacidad válida');
+    return;
+  }
+
+  const boton = formulario.querySelector('button[type="submit"]');
+
+  boton.disabled = true;
+
+  try {
+
+    // Registrar mesa en PostgreSQL
+    await api.crearMesa({
+      numero,
+      capacidad
+    });
+
+    dialogo.close();
+    formulario.reset();
+
+  } catch (error) {
+
+    console.error('Error creando mesa:', error);
+    alert(error.message);
+    return;
+
+  } finally {
+
+    boton.disabled = false;
+
+  }
+
+  // Actualizar el mapa
+  await alCrearMesa();
 
 });
-
+}
 
